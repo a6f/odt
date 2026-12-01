@@ -150,6 +150,16 @@ impl Fraction {
         }
     }
 
+    /// Returns the exact value, or None if this fraction isn't an integer.  Every integral
+    /// `Fraction` fits in an `i128`, because its magnitude is at most `u64::MAX`.
+    pub const fn to_i128_exact(self) -> Option<i128> {
+        match self.d {
+            1 => Some(self.n as i128),
+            -1 => Some(-(self.n as i128)),
+            _ => None,
+        }
+    }
+
     pub const fn neg(self) -> Self {
         if self.n == 0 {
             self
@@ -276,6 +286,49 @@ impl From<f64> for Fraction {
         Self::from_f64(value)
     }
 }
+
+/// Reason a [`Fraction`] couldn't be converted to an integer by `TryFrom`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ToIntError {
+    /// The value isn't an integer, e.g. 1/2.
+    NotInteger,
+    /// The value is an integer, but too large (or negative) for the target type.
+    OutOfRange,
+}
+
+impl Display for ToIntError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            Self::NotInteger => write!(f, "not an integer"),
+            Self::OutOfRange => write!(f, "out of range"),
+        }
+    }
+}
+
+impl std::error::Error for ToIntError {}
+
+macro_rules! impl_try_from_fraction {
+    ($($t:ty),* $(,)?) => {
+        $(
+            /// Converts an integral `Fraction` to `$t`, failing if the value isn't an integer or
+            /// doesn't fit.
+            impl TryFrom<Fraction> for $t {
+                type Error = ToIntError;
+
+                fn try_from(value: Fraction) -> Result<Self, Self::Error> {
+                    match value.to_i128_exact() {
+                        Some(v) => <$t>::try_from(v).map_err(|_| ToIntError::OutOfRange),
+                        None => Err(ToIntError::NotInteger),
+                    }
+                }
+            }
+        )*
+    };
+}
+
+impl_try_from_fraction!(
+    i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
+);
 
 impl Display for Fraction {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {

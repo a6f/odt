@@ -40,13 +40,6 @@ impl TupleItem {
         }
     }
 
-    pub const fn as_u64(&self) -> Option<u64> {
-        match self {
-            &Self::Number(value) => Some(value.to_u64()),
-            _ => None,
-        }
-    }
-
     pub const fn as_str(&self) -> Option<&str> {
         match self {
             Self::String(s) => Some(s.as_str()),
