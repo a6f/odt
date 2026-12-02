@@ -14,6 +14,8 @@
 //! memory, producing a tree of typed values ([`TupleNode`]) or byte arrays ([`BinaryNode`]).
 //! Files on disk can also be parsed and merged but left unevaluated ([`SourceNode`]).
 
+extern crate alloc;
+
 pub mod error;
 pub mod eval;
 pub mod flat;
