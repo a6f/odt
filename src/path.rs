@@ -84,3 +84,21 @@ impl Display for NodePath {
         Display::fmt(&self.display(), f)
     }
 }
+
+impl From<&NodePath> for NodePath {
+    fn from(n: &NodePath) -> Self {
+        n.clone()
+    }
+}
+
+impl From<&str> for NodePath {
+    fn from(s: &str) -> Self {
+        Self::root().join(s)
+    }
+}
+
+impl From<&String> for NodePath {
+    fn from(s: &String) -> Self {
+        Self::root().join(s)
+    }
+}
